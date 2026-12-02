@@ -1,3 +1,4 @@
+import os
 from flask import Flask, request, jsonify
 import yt_dlp
 
@@ -18,7 +19,18 @@ def extract():
     if not video_url:
         return jsonify({"error": "URL missing"}), 400
     try:
-        ydl_opts = {'quiet': True, 'no_warnings': True}
+        ydl_opts = {
+            'quiet': True,
+            'no_warnings': True,
+            'extractor_args': {
+                'youtube': {
+                    'player_client': ['android_vr', 'tv', 'ios']
+                }
+            }
+        }
+        if os.path.exists('cookies.txt'):
+            ydl_opts['cookiefile'] = 'cookies.txt'
+
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             info = ydl.extract_info(video_url, download=False)
             formats = info.get('formats', [])
